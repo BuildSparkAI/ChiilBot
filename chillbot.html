@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChillBot 🤖</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-purple: #bf00ff;
+    --neon-pink: #ff006e;
+    --neon-green: #39ff14;
+    --bg-dark: #050510;
+    --bg-card: #0a0a1a;
+    --bg-input: #0d0d20;
+    --text-dim: #7a7aaa;
+    --border: #1a1a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    font-family: 'Rajdhani', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(191,0,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(0,245,255,0.08) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 780px;
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bot-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(0,245,255,0.4);
+    animation: iconPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes iconPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,245,255,0.4); }
+    50% { box-shadow: 0 0 35px rgba(0,245,255,0.7), 0 0 60px rgba(191,0,255,0.3); }
+  }
+
+  .logo-text h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+
+  .logo-text span {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--neon-green);
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--neon-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--neon-green);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--neon-purple) transparent;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 4px; }
+
+  /* Welcome message */
+  .welcome {
+    text-align: center;
+    padding: 30px 20px;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .welcome-emoji {
+    font-size: 48px;
+    margin-bottom: 12px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .welcome h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .welcome p {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .chip {
+    background: rgba(0,245,255,0.07);
+    border: 1px solid rgba(0,245,255,0.25);
+    color: var(--neon-cyan);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .chip:hover {
+    background: rgba(0,245,255,0.15);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0,245,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  /* Messages */
+  .message {
+    display: flex;
+    gap: 12px;
+    animation: fadeInUp 0.3s ease;
+    max-width: 88%;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .message.bot {
+    align-self: flex-start;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bot .avatar {
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+    box-shadow: 0 0 14px rgba(0,245,255,0.35);
+  }
+
+  .user .avatar {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    box-shadow: 0 0 14px rgba(255,0,110,0.35);
+  }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .bot .bubble {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.15);
+    color: #d0d0f0;
+    border-radius: 4px 16px 16px 16px;
+    box-shadow: 0 0 20px rgba(0,245,255,0.05);
+  }
+
+  .user .bubble {
+    background: linear-gradient(135deg, rgba(191,0,255,0.2), rgba(0,245,255,0.15));
+    border: 1px solid rgba(191,0,255,0.3);
+    color: #e8e8ff;
+    border-radius: 16px 4px 16px 16px;
+  }
+
+  /* Typing indicator */
+  .typing {
+    display: flex;
+    gap: 5px;
+    padding: 14px 16px;
+    align-items: center;
+  }
+
+  .typing span {
+    width: 8px;
+    height: 8px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    animation: typingBounce 1.2s ease-in-out infinite;
+    box-shadow: 0 0 6px var(--neon-cyan);
+  }
+
+  .typing span:nth-child(2) { animation-delay: 0.2s; background: var(--neon-purple); box-shadow: 0 0 6px var(--neon-purple); }
+  .typing span:nth-child(3) { animation-delay: 0.4s; background: var(--neon-pink); box-shadow: 0 0 6px var(--neon-pink); }
+
+  @keyframes typingBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 14px 0 18px;
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--bg-input);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 16px;
+    padding: 10px 14px;
+    transition: all 0.3s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: rgba(0,245,255,0.5);
+    box-shadow: 0 0 20px rgba(0,245,255,0.1);
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e0e0ff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    resize: none;
+    max-height: 120px;
+    min-height: 24px;
+    line-height: 1.5;
+  }
+
+  textarea::placeholder {
+    color: var(--text-dim);
+  }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    box-shadow: 0 0 14px rgba(0,245,255,0.3);
+  }
+
+  .send-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 22px rgba(0,245,255,0.5);
+  }
+
+  .send-btn:active { transform: scale(0.95); }
+
+  .send-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: #050510;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #3a3a5a;
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* Scanline effect */
+  .scanline {
+    position: fixed;
+    top: -100%;
+    left: 0;
+    right: 0;
+    height: 200%;
+    background: linear-gradient(transparent 50%, rgba(0,245,255,0.015) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 999;
+    animation: scanMove 8s linear infinite;
+  }
+
+  @keyframes scanMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(50%); }
+  }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="bot-icon">🤖</div>
+      <div class="logo-text">
+        <h1>CHILLBOT</h1>
+        <span>AI Assistant v1.0</span>
+      </div>
+    </div>
+    <div class="status">
+      <div class="status-dot"></div>
+      ONLINE
+    </div>
+  </div>
+
+  <!-- Chat area -->
+  <div class="chat-area" id="chatArea">
+    <div class="welcome">
+      <span class="welcome-emoji">⚡</span>
+      <h2>Yo! Main hoon ChillBot</h2>
+      <p>Kuch bhi pooch — coding, GK, jokes, advice,<br>ya bas timepass — main sab karta hoon!</p>
+      <div class="quick-chips">
+        <div class="chip" onclick="sendChip('Ek joke sunao 😄')">Ek joke sunao 😄</div>
+        <div class="chip" onclick="sendChip('Mujhe Python sikhao')">Python sikhao 🐍</div>
+        <div class="chip" onclick="sendChip('Kya chal raha hai duniya mein?')">Duniya news 🌍</div>
+        <div class="chip" onclick="sendChip('Meri baat suno, bura din tha aaj')">Dil ki baat 💬</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input area -->
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="userInput" placeholder="Kuch bhi type karo..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="footer-note">CHILLBOT · Powered by Claude AI · Always Chill 😎</div>
+  </div>
+</div>
+
+<script>
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+let conversationHistory = [];
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendChip(text) {
+  userInput.value = text;
+  sendMessage();
+}
+
+function appendMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  div.innerHTML = `
+    <div class="avatar">${role === 'bot' ? '🤖' : '👤'}</div>
+    <div class="bubble">${text}</div>
+  `;
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'message bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="avatar">🤖</div>
+    <div class="bubble typing">
+      <span></span><span></span><span></span>
+    </div>
+  `;
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  appendMessage('user', text);
+  userInput.value = '';
+  userInput.style.height = 'auto';
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Tu ChillBot hai — ek cool, friendly aur smart AI assistant. 
+Tu Hinglish mein baat karta hai (Hindi + English mix).
+Tu har topic pe help karta hai — coding, knowledge, jokes, advice, creative writing, sab kuch.
+Tu chill rehta hai, kabhi boring nahi hota.
+Short aur clear answers de, emojis use kar, friendly tone rakho.
+Agar user English mein baat kare toh English mein jawab de.
+Agar Hindi/Hinglish mein baat kare toh Hinglish mein jawab de.`,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    const reply = data.content?.map(b => b.text || '').join('') || 'Kuch error aa gaya yaar! Dobara try karo 😅';
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+    // Format: bold, line breaks
+    const formatted = reply
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+
+    appendMessage('bot', formatted);
+  } catch (err) {
+    removeTyping();
+    appendMessage('bot', 'Oops! Network issue lag raha hai yaar 😅 Dobara try karo!');
+  }
+}
+</script>
+</body>
+</html>
